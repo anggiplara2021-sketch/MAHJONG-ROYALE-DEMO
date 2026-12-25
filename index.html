@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mahjong Royale - Demo Arcade</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ color:#fff4d1;
+ background:
+ radial-gradient(circle at 50% 30%,#78321b,#230b13 75%);
+ min-height:100vh;
+}
+header{
+ background:linear-gradient(90deg,#4a090b,#a72b13,#4a090b);
+ border-bottom:2px solid #e9b64e;
+ padding:17px;
+ text-align:center;
+}
+header h1{
+ margin:0;
+ color:#ffd66a;
+ font-size:28px;
+ text-shadow:0 2px 10px #ff8b19;
+}
+.demo{
+ font-size:10px;
+ letter-spacing:3px;
+ color:#ffe9a3;
+ margin-top:7px;
+}
+.container{
+ max-width:480px;
+ margin:auto;
+ padding:15px;
+}
+.card{
+ background:linear-gradient(145deg,#501c17,#281016);
+ border:1px solid #b98637;
+ border-radius:17px;
+ padding:17px;
+ margin-bottom:15px;
+ box-shadow:0 5px 20px #0008;
+}
+.balance{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+}
+.balance strong{
+ display:block;
+ color:#ffd36a;
+ font-size:23px;
+ margin-top:6px;
+}
+.small{font-size:12px;color:#e0c7a0}
+button{
+ border:1px solid #ffe08a;
+ border-radius:9px;
+ background:linear-gradient(#f8d46e,#bd741f);
+ color:#421509;
+ font-weight:bold;
+ padding:12px;
+ cursor:pointer;
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.6}
+.actions{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+ margin-top:15px;
+}
+.game{
+ background:
+ linear-gradient(#641c13cc,#300d12ee),
+ repeating-linear-gradient(45deg,#9d4a20,#9d4a20 5px,#692317 5px,#692317 10px);
+ border:3px solid #dba94b;
+ border-radius:20px;
+ padding:15px 10px;
+ text-align:center;
+}
+.game h2{
+ color:#ffdb78;
+ margin:5px 0 15px;
+}
+.reels{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:5px;
+ padding:8px;
+ background:#210b0c;
+ border:2px solid #e7b957;
+ border-radius:12px;
+}
+.tile{
+ aspect-ratio:1/1.1;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ background:linear-gradient(145deg,#fff8df,#d5a95f);
+ border:2px solid #a46b2a;
+ border-radius:8px;
+ color:#7e1714;
+ font-size:clamp(24px,7vw,36px);
+ box-shadow:inset 0 2px 5px white,0 3px 5px #0008;
+}
+.tile.spin{
+ animation:shake .13s infinite alternate;
+}
+@keyframes shake{
+ from{transform:translateY(-3px)}
+ to{transform:translateY(3px)}
+}
+#result{
+ min-height:35px;
+ padding:12px 0 0;
+ color:#ffdf78;
+ font-weight:bold;
+}
+.spinbtn{
+ width:85%;
+ margin:15px auto 5px;
+ display:block;
+ padding:16px;
+ font-size:19px;
+ border-radius:30px;
+ box-shadow:0 4px 15px #ffb72a55;
+}
+.tabs{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:8px;
+}
+.tabs button{font-size:12px;padding:11px 4px}
+.panel{display:none}
+.panel.active{display:block}
+input{
+ width:100%;
+ padding:12px;
+ margin:12px 0;
+ background:#210d12;
+ color:white;
+ border:1px solid #c58b3d;
+ border-radius:8px;
+}
+.history{
+ font-size:13px;
+ border-bottom:1px solid #80512d;
+ padding:10px 0;
+}
+footer{
+ text-align:center;
+ font-size:11px;
+ color:#d3b78b;
+ padding:20px;
+}
+</style>
+</head>
+<body>
+
+<header>
+ <h1>🐉 MAHJONG ROYALE</h1>
+ <div class="demo">ARCADE DEMO • VIRTUAL COINS ONLY</div>
+</header>
+
+<div class="container">
+
+ <div class="card">
+  <div class="balance">
+   <div>
+    <div class="small">SALDO DEMO</div>
+    <strong id="balance">Rp300.000</strong>
+   </div>
+   <div style="font-size:35px">🪙</div>
+  </div>
+  <div class="actions">
+   <button onclick="deposit()">＋ DEPOSIT DEMO</button>
+   <button onclick="showPanel('wallet')">DOMPET DEMO</button>
+  </div>
+ </div>
+
+ <div class="game">
+  <h2>🏮 MAHJONG GOLD 🏮</h2>
+  <div class="small">MODE PERMAINAN GRATIS</div>
+  <br>
+  <div class="reels" id="reels"></div>
+  <div id="result">Selamat datang di Mahjong Royale!</div>
+  <button class="spinbtn" id="spin" onclick="play()">
+   ✨ PUTAR ✨
+  </button>
+  <div class="small">Skor virtual: <span id="score">0</span></div>
+ </div>
+
+ <div class="card" style="margin-top:15px">
+  <div class="tabs">
+   <button onclick="showPanel('wallet')">💰 Dompet</button>
+   <button onclick="showPanel('history')">📜 Riwayat</button>
+   <button onclick="showPanel('info')">ℹ️ Info</button>
+  </div>
+
+  <div class="panel active" id="wallet">
+   <h3>Dompet Virtual</h3>
+   <p class="small">Saldo ini hanya angka simulasi untuk permainan.</p>
+   <button onclick="withdraw()">TARIK DEMO</button>
+  </div>
+
+  <div class="panel" id="history">
+   <h3>Riwayat Permainan</h3>
+   <div id="logs" class="small">Belum ada aktivitas.</div>
+  </div>
+
+  <div class="panel" id="info">
+   <h3>Informasi Demo</h3>
+   <p class="small">
+    Mahjong Royale adalah game arcade simulasi.
+    Tidak menerima uang asli, tidak melakukan deposit
+    sungguhan, dan tidak menyediakan penarikan uang.
+   </p>
+  </div>
+ </div>
+
+</div>
+
+<footer>
+ MAHJONG ROYALE © 2026<br>
+ GAME SIMULASI • NO REAL MONEY
+</footer>
+
+<script>
+const symbols=["🀄","🀅","🀆","🀇","🀈","🀉","🐉","⭐","💎"];
+let balance=300000;
+let score=0;
+let playing=false;
+let logs=[];
+
+const reels=document.getElementById("reels");
+
+function money(n){
+ return "Rp"+n.toLocaleString("id-ID");
+}
+
+function createTiles(){
+ reels.innerHTML="";
+ for(let i=0;i<15;i++){
+  const tile=document.createElement("div");
+  tile.className="tile";
+  tile.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  reels.appendChild(tile);
+ }
+}
+
+function update(){
+ document.getElementById("balance").textContent=money(balance);
+ document.getElementById("score").textContent=score;
+}
+
+function log(text){
+ logs.unshift(text);
+ document.getElementById("logs").innerHTML=
+ logs.slice(0,12).map(x=>'<div class="history">'+x+'</div>').join("");
+}
+
+function play(){
+ if(playing)return;
+
+ playing=true;
+ const btn=document.getElementById("spin");
+ const tiles=[...document.querySelectorAll(".tile")];
+ const result=document.getElementById("result");
+
+ btn.disabled=true;
+ result.textContent="✨ Simbol sedang bergerak...";
+
+ tiles.forEach(t=>t.classList.add("spin"));
+
+ let count=0;
+ const timer=setInterval(()=>{
+  tiles.forEach(t=>{
+   t.textContent=symbols[Math.floor(Math.random()*symbols.length)];
+  });
+  count++;
+
+  if(count>=16){
+   clearInterval(timer);
+   const output=tiles.map(()=>
+    symbols[Math.floor(Math.random()*symbols.length)]
+   );
+
+   tiles.forEach((t,i)=>{
+    t.textContent=output[i];
+    t.classList.remove("spin");
+   });
+
+   // Skor dihitung dari kelompok simbol yang sama.
+   const counts={};
+   output.forEach(s=>counts[s]=(counts[s]||0)+1);
+   const groups=Object.values(counts);
+   const best=Math.max(...groups);
+
+   let points=0;
+   if(best>=5)points=100;
+   else if(best>=4)points=50;
+   else if(best>=3)points=25;
+
+   score+=points;
+
+   if(points>0){
+    result.textContent="🎉 KOMBINASI BAGUS! +"+points+" SKOR";
+   }else{
+    result.textContent="✨ Coba kombinasi simbol lainnya!";
+   }
+
+   log("Putaran selesai: +"+points+" skor virtual");
+   update();
+
+   playing=false;
+   btn.disabled=false;
+  }
+ },100);
+}
+
+function deposit(){
+ balance+=50000;
+ update();
+ log("Bonus demo +Rp50.000");
+ alert("Bonus saldo virtual Rp50.000 berhasil ditambahkan!");
+}
+
+function withdraw(){
+ alert("MODE DEMO: Penarikan uang sungguhan tidak tersedia. Saldo hanya virtual.");
+}
+
+function showPanel(id){
+ document.querySelectorAll(".panel").forEach(p=>{
+  p.classList.remove("active");
+ });
+ document.getElementById(id).classList.add("active");
+}
+
+createTiles();
+update();
+</script>
+
+</body>
+</html>
